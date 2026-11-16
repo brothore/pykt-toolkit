@@ -1,0 +1,4 @@
+interface:
+  display_name: "序列表现均衡实验报告"
+  short_description: "核对逐题预测，生成含基线、受益与退化序列的完整公平性报告"
+  default_prompt: "使用 $sequence-fairness-report 汇总这批实验，核对指标并分析受益及退化序列。"
