@@ -125,6 +125,10 @@ def main(params):
     print(dres)
     raw_config = json.load(open(os.path.join(save_dir,"config.json")))
     dres.update(raw_config['params'])
+    # Persist the metrics produced by this standard entry, including QIKT's
+    # native joint-question late fusion when its window loader is available.
+    with open(os.path.join(save_dir, 'all_results.json'), 'w') as stream:
+        json.dump(dres, stream, ensure_ascii=False, indent=2)
 
     if params['use_wandb'] ==1:
         wandb.log(dres)

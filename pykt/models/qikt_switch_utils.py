@@ -1,7 +1,46 @@
 """Opt-in QIKT interventions; no CUDA-specific dependency."""
 import math
 import torch
+from torch import nn
 import torch.nn.functional as F
+
+
+class FamiliarityReadout(nn.Module):
+    """Read the same hidden state differently as relevant practice accumulates."""
+
+    def __init__(self, hidden_size, num_concepts, routing):
+        super().__init__()
+        self.num_concepts = num_concepts
+        self.routing = routing
+        self.readout = nn.Linear(hidden_size, 2, bias=False)
+        nn.init.zeros_(self.readout.weight)
+
+    def forward(self, state, concepts, responses, valid):
+        if self.routing == 'familiar_kc':
+            history = concepts.masked_fill(~valid.unsqueeze(-1), -1)
+            log_support = causal_concept_features(history, responses, self.num_concepts)[..., 1]
+            support = log_support[:, 1:].expm1()
+        else:
+            support = valid[:, :-1].cumsum(dim=1).to(state.dtype)
+        familiarity = support / (support + 4)
+        unfamiliar, familiar = self.readout(state).unbind(dim=-1)
+        return (1 - familiarity) * unfamiliar + familiarity * familiar
+
+
+class ItemFeedback(nn.Module):
+    """Scale signed past responses while holding the unsigned item input fixed."""
+
+    def __init__(self, num_questions, separate_items):
+        super().__init__()
+        self.separate_items = separate_items
+        self.log_scale = nn.Embedding(num_questions if separate_items else 1, 2)
+        nn.init.zeros_(self.log_scale.weight)
+
+    def forward(self, questions, responses):
+        index = questions if self.separate_items else torch.zeros_like(questions)
+        scales = 1 + 0.5 * self.log_scale(index).tanh()
+        signed = responses - 0.5
+        return 0.5 + signed * torch.where(signed > 0, scales[..., 1], scales[..., 0])
 
 
 def causal_concept_features(concepts, responses, num_concepts, strength=10.0):

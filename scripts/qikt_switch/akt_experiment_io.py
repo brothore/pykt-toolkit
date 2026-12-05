@@ -8,13 +8,23 @@ def build_model(config, device='cuda'):
     kwargs = dict(config['model_config'])
     kwargs.pop('learning_rate', None)
     cfg = config['data_config']
+    from history_screen_module import HistoryCorrection, MODES
+    mode = config['mechanism']
+    if config['params']['model_name'] == 'dkt':
+        from pykt.models.dkt import DKT
+        model = DKT(cfg['num_c'], **kwargs)
+        if mode != 'baseline':
+            model = HistoryCorrection(model, cfg['num_c'], mode, config['scale'])
+        return model.to(device)
     kwargs.update(n_question=cfg['num_c'], n_pid=cfg['num_q'], emb_type='qid')
-    if config['mechanism'] == 'baseline':
+    if mode == 'baseline' or mode in MODES:
         from pykt.models.akt import AKT
         model = AKT(**kwargs)
     else:
         from pykt.models.akt_fairness import AKTFairness
         model = AKTFairness(**kwargs, mechanism=config['mechanism'], scale=config['scale'])
+    if mode in MODES:
+        model = HistoryCorrection(model, cfg['num_c'], mode, config['scale'])
     return model.to(device)
 
 
@@ -33,6 +43,15 @@ def predict(model, data, gaps=None):
     def full(key, mapping):
         return torch.cat((mapping[key][:, :1], mapping['shft_' + key]), 1).long()
     c, r, q = (full(k, data) for k in ['cseqs', 'rseqs', 'qseqs'])
+    from history_screen_module import HistoryCorrection
+    from pykt.models.dkt import DKT
+    if isinstance(model, HistoryCorrection):
+        prediction, regularizer = predict(model.backbone, data, gaps)
+        return model.correct(prediction, r[:, :-1], c[:, 1:], gaps), regularizer
+    if isinstance(model, DKT):
+        scores = model(c[:, :-1], r[:, :-1])
+        scores = scores.gather(-1, c[:, 1:].unsqueeze(-1)).squeeze(-1)
+        return torch.cat((torch.zeros_like(scores[:, :1]), scores), 1), 0.
     if type(model).__name__ == 'AKT':
         return model(c, r, q)
     full_gaps = {k: full(k, gaps) for k in ['rgaps', 'sgaps', 'pcounts']} if gaps else None

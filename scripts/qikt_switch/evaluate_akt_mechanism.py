@@ -26,6 +26,9 @@ def evaluate(run, baseline=None):
     model.load_state_dict(torch.load(weight,map_location='cpu',weights_only=True));model.eval()
     sources=[Path(__file__),Path(__file__).with_name('akt_experiment_io.py'),Path(__file__).with_name('reference_question_windows.py'),Path('pykt/models/akt.py')]
     if config['mechanism']!='baseline':sources.append(Path('pykt/models/akt_fairness.py'))
+    if config.get('history_screen'):
+        sources += [Path(__file__).with_name('history_screen_module.py'), Path('pykt/models/dkt.py'),
+                    Path('pykt/datasets/dkt_forget_dataloader.py'), Path('pykt/utils/utils.py')]
     identity={'config':digest(run/'config.json'),'weights':digest(weight),'raw':digest(rawpath),
         'sources':{str(p):digest(p) for p in sources},'scope':'nips fold0 development, per-target KC mean, strictly excludes current question labels; 200 expanded concepts'}
     progress=PredictionProgress(output,identity,resume=True);start=progress.state['next_window']
@@ -47,7 +50,7 @@ def evaluate(run, baseline=None):
     if len(frame)!=expected:raise ValueError('Incomplete question coverage')
     cohorts,sequences=sequence_metrics(frame);frame.to_csv(output/'window_predictions.tsv',sep='\t',index=False,float_format='%.17g');sequences.to_csv(output/'sequence_auc.csv',index=False)
     pooled=float(roc_auc_score(frame.late_trues,frame.late_mean))
-    result=dict(completed=True,model='akt',mechanism=config['mechanism'],scale=config['scale'],
+    result=dict(completed=True,model=config['params']['model_name'],mechanism=config['mechanism'],scale=config['scale'],
         dataset=config['params']['dataset_name'],fold=config['params']['fold'],seed=config['params']['seed'],
         completed_epochs=stats['epoch'],selected_epoch=stats['selected_epoch'],validation_question_auc=pooled,
         cohorts=cohorts,events=len(frame),expanded_queries=len(expanded),identity=identity,

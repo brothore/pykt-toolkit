@@ -1,6 +1,7 @@
 """Matched AKT training with complete-epoch Adam/RNG/early-stop resume."""
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -23,6 +24,9 @@ def train(config, output, epoch_hook=None, device='cuda'):
                Path(__file__).with_name('reference_training.py')]
     if config['mechanism'] != 'baseline':
         sources.append(Path('pykt/models/akt_fairness.py'))
+    if config.get('history_screen'):
+        sources += [Path(__file__).with_name('history_screen_module.py'), Path('pykt/models/dkt.py'),
+                    Path('pykt/datasets/dkt_forget_dataloader.py'), Path('pykt/utils/utils.py')]
     cfg = config['data_config']; data = Path(cfg['dpath']) / cfg['train_valid_file']
     identity = {'config': config, 'sources': {str(p): digest(p) for p in sources}, 'data': digest(data)}
     set_seed(config['params']['seed']); torch.set_num_threads(2)
@@ -60,17 +64,21 @@ def train(config, output, epoch_hook=None, device='cuda'):
         for epoch in range(state['completed_epochs'] + 1, config['params']['num_epochs'] + 1):
             if state['finished']: break
             began = time.perf_counter(); model.train(); loss_sum = 0.; positions = 0
+            defer_stats = config.get('history_screen', False)
             for i, batch in enumerate(train_loader):
                 d, g = to_device(batch, device); optimizer.zero_grad()
                 pred, regularizer = predict(model, d, g); mask = d['smasks'].bool()
                 loss = torch.nn.functional.binary_cross_entropy(pred[:, 1:][mask].double(),
                     d['shft_rseqs'][mask].double()) + regularizer
-                if not torch.isfinite(loss): raise ValueError('Nonfinite loss')
+                if not defer_stats and not torch.isfinite(loss): raise ValueError('Nonfinite loss')
                 loss.backward(); optimizer.step(); state['steps'] += 1
-                loss_sum += float(loss.detach()); positions += int(mask.sum())
+                loss_sum += loss.detach() if defer_stats else float(loss.detach())
+                positions += mask.sum() if defer_stats else int(mask.sum())
                 if i % 20 == 0:
                     atomic_json(output / 'progress.json', dict(phase='training', epoch=epoch, batch=i,
                         batches=len(train_loader), pid=os.getpid(), stop_requested=stopping, updated=time.time()))
+            loss_sum, positions = float(loss_sum), int(positions)
+            if not math.isfinite(loss_sum): raise ValueError('Nonfinite epoch loss')
             training_seconds = time.perf_counter() - began
             model.eval(); y, p = [], []
             with torch.no_grad():

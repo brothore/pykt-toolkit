@@ -1269,6 +1269,9 @@ async def evaluate_llm_question_async(
         
     return aucs, accs
 def evaluate_question(model, test_loader, model_name, fusion_type=["early_fusion", "late_fusion"], save_path=""):
+    if model_name == 'qikt_mamba':
+        from .qikt_question_evaluation import evaluate_joint_questions
+        return evaluate_joint_questions(model, test_loader, save_path)
     # dkt / dkt+ / dkt_forget / atkt: give past -> predict all. has no early fusion!!!
     # dkvmn / akt / saint: give cur -> predict cur
     # sakt: give past+cur -> predict cur

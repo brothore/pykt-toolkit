@@ -11,7 +11,7 @@ from sklearn import metrics
 from torch.utils.data import DataLoader
 from .loss import Loss
 from scipy.special import softmax
-from .qikt_switch_utils import causal_concept_features, fragment_pairwise_loss
+from .qikt_switch_utils import FamiliarityReadout, ItemFeedback, causal_concept_features, fragment_pairwise_loss
 import math
 import torch
 import torch.nn as nn
@@ -92,6 +92,19 @@ class QIKTNet(nn.Module):
         self.head_fusion_residual = None
         self.rasch_transfer = None
         self.reference_fusion = None
+        state_mode = other_config.get('state_evidence_mode', 'off')
+        self.familiarity_readout = None
+        self.item_feedback = None
+        if state_mode != 'off':
+            if self.output_mode != 'an_irt' or version != 'gru' or emb_type not in ('attn', 'iekt'):
+                raise ValueError('State evidence requires QIKT dual GRU with an_irt and attn/iekt')
+            with torch.random.fork_rng(devices=[]):
+                if state_mode in ('familiar_kc', 'familiar_length'):
+                    self.familiarity_readout = FamiliarityReadout(self.hidden_size, num_c, state_mode)
+                elif state_mode in ('item_feedback', 'shared_feedback'):
+                    self.item_feedback = ItemFeedback(num_q, state_mode == 'item_feedback')
+                else:
+                    raise ValueError(f'Unknown state evidence mode: {state_mode}')
         self.fusion_gate_scale = float(other_config.get('fusion_gate_scale', 0.1))
         if not math.isfinite(self.fusion_gate_scale) or not 0 <= self.fusion_gate_scale <= .25:
             raise ValueError('fusion_gate_scale must be finite and in [0, .25]')
@@ -227,6 +240,8 @@ class QIKTNet(nn.Module):
         if self.training and self.history_response_dropout:
             dropped = torch.rand_like(r, dtype=torch.float32) < self.history_response_dropout
             history_r = torch.where(dropped, 0.5, r.float())
+        if self.item_feedback is not None:
+            history_r = self.item_feedback(q, history_r)
         _, emb_qca, emb_qc, _, emb_c = self.que_emb(q, c, history_r)  # [batch_size,emb_size*4],[batch_size,emb_size*2],...
         if self.rasch_transfer is not None and self.rasch_transfer.mode.startswith('input_'):
             emb_c=emb_c+self.rasch_transfer.input_delta(q,c)
@@ -321,6 +336,9 @@ class QIKTNet(nn.Module):
         concept_outputs = get_outputs(self, emb_qc_shift, concept_h, data, add_name="", model_type="concept")
         outputs['y_concept_all'] = concept_outputs['y_concept_all']
         outputs['y_concept_next'] = concept_outputs['y_concept_next']
+        if self.familiarity_readout is not None:
+            valid = torch.cat([data['m'][:, :1], data['m']], dim=1).bool()
+            outputs['familiarity_logit'] = self.familiarity_readout(concept_h, c, r, valid)
         if self.reference_fusion is not None and self.reference_fusion.mode=='alibi_logit':outputs['reference_context']=reference_context
         
         return outputs
@@ -540,6 +558,8 @@ class QIKT_MAMBA(QueBaseModel):
                  sigmoid_inverse(y_c_all) * output_c_all_lambda +
                  sigmoid_inverse(y_c_next) * output_c_next_lambda)
             baseline_logit = y
+            if self.model.familiarity_readout is not None:
+                y = y + outputs['familiarity_logit']
             if self.model.head_fusion_residual is not None:
                 # Only already-available branch predictions route the correction.
                 head_probs = torch.stack((y_q_all, y_c_all, y_c_next), dim=-1)

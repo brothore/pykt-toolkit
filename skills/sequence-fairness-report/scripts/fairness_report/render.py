@@ -60,6 +60,9 @@ def interval(pair,key):
 
 def render(analysis,report_path,review_notes=None):
     m=analysis['manifest'];trials=analysis['trials'];pairs=analysis['comparisons'];scope=m['scope']
+    metric_splits={t['formal'].get('split') for t in trials.values() if t['formal'].get('windowauclate_mean') is not None}
+    development_metric=metric_splits=={'development'}
+    metric_header='开发windowauclate_mean' if development_metric else 'windowauclate_mean（划分分别注明）' if 'development' in metric_splits else '正式windowauclate_mean'
     passed=[p for p in pairs.values() if p['balance']['exploratory_candidate_pass']]
     summary=f"已纳入 **{len(trials)} 个完整评估配置、{len(pairs)} 项匹配比较**；{len(passed)}项通过本批初步点候选条件。完成训练或队列跑完不等于实现稳定的公平性改善。"
     if passed:
@@ -73,6 +76,9 @@ def render(analysis,report_path,review_notes=None):
         '**初步点候选：** 标准差、极差都下降，pooled、序列平均、自身最弱10%、基线固定最弱10%与最强25%群体均值均不下降；逐序列无退化另列。有限验证样本与单seed不提供未来数据不退化保证。',
         f"**解释边界：** 训练/验证划分决定分组阈值；完整标签正确率、切换率、基线弱强分组和极端UID是披露的事后诊断，不作为训练权重或路由标签。群体可重叠，不能相加；N<{m.get('analysis',{}).get('min_group_n',30)}仅作线索，不进行跨群体显著性排名。尾部人数按比例向上取整，AUC并列按UID稳定排序；提升/退化计数使用1e-12数值容忍，标准差/极差下降也须超过该数值噪声水平。"]
     intro+=m.get('method_notes',[])
+    if development_metric:
+        intro=[x for x in intro if not x.startswith('**正式指标：**')]
+        intro+=['**开发窗口主指标：** 本表`windowauclate_mean`从各项`all_results.json`同名字段读取，文件明确标记split=development；它是开发验证结果，不能称为正式测试结果。字段名相同不代表划分相同，也不从其他AUC字段回填。']
     if m.get('candidate_rule','dispersion')=='weak20':
         intro=[x for x in intro if not x.startswith('**初步点候选：**')]
         intro+=['**本批弱20%初步候选：** 固定基线弱20%和自身弱20%均提高，pooled/宏平均/固定强25%不降，标准差和极差不同时恶化；如声明匹配训练对照资格，还必须同时通过该门槛。该目标与要求标准差/极差同时下降的旧均衡协议不同。']
@@ -99,7 +105,7 @@ def render(analysis,report_path,review_notes=None):
             rows.append([tid,spec['description'],spec.get('scale','—'),spec['seed'] if spec['seed'] is not None else '缺失',epoch_text,v['primary_n'],*cells,delta,number(t['formal']['windowauclate_mean'])])
         section_scope={**scope,**trials[section['baseline']]['spec'].get('scope',{})}
         overall+=['### '+section['title'],'',f"本表固定对照：`{section['baseline']}`。每一行都是一个完整配置，不拼接不同轮次的最优指标。计分单位={section_scope['evaluation_unit']}，划分={section_scope['split']}，上下文={section_scope['context']}。",'',
-            table(['配置','改了什么','scale','seed','实际/选中epoch','主N','pooled AUC ↑','序列平均 ↑','标准差 ↓','极差 ↓','相对本表baseline','正式windowauclate_mean'],rows),'']
+            table(['配置','改了什么','scale','seed','实际/选中epoch','主N','pooled AUC ↑','序列平均 ↑','标准差 ↓','极差 ↓','相对本表baseline',metric_header],rows),'']
     protection=[]
     for section in m['sections']:
         base=trials[section['baseline']]['metrics']

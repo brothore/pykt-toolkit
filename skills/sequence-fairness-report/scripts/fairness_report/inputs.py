@@ -120,7 +120,7 @@ def formal_metric(trial,scope=None):
         if not values:unknown.append(name);continue
         if name in expected and expected[name] is not None and any(str(v)!=str(expected[name]) for v in values):raise ValueError(f'Formal result {name} differs from trial metadata')
         checked.append(name)
-    return dict(windowauclate_mean=float(value),status='读取原始同名字段，未由其他指标替代',path=path,sha256=sha256(path),metadata_checked=checked,metadata_unavailable=unknown)
+    return dict(windowauclate_mean=float(value),status='读取原始同名字段，未由其他指标替代',path=path,sha256=sha256(path),metadata_checked=checked,metadata_unavailable=unknown,split=result.get('split'))
 
 
 def validate_raw_targets(frame,raw,eval_folds):

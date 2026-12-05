@@ -223,6 +223,10 @@ def init_test_datasets_multi_stu(
         if test_question_window_dataset and flag_test_question_window:
             test_question_window_loader = DataLoader(test_question_window_dataset, batch_size=batch_size, shuffle=False,num_workers=8, pin_memory=True)
 
+    if model_name == 'qikt_mamba' and test_window_loader is not None:
+        from pykt.models.qikt_question_evaluation import JointQuestionWindows
+        test_question_window_loader = DataLoader(JointQuestionWindows(test_window_dataset), batch_size=batch_size, shuffle=False, num_workers=0)
+        data_config.setdefault('test_question_window_file', data_config['test_window_file_quelevel'])
     return test_loader, test_window_loader, test_question_loader, test_question_window_loader
 
 
@@ -330,6 +334,10 @@ def init_test_datasets(data_config, model_name, batch_size, diff_level=None, arg
         if not test_question_window_dataset is None:
             test_question_window_loader = DataLoader(test_question_window_dataset, batch_size=batch_size, shuffle=False,num_workers=8, pin_memory=True)
 
+    if model_name == 'qikt_mamba':
+        from pykt.models.qikt_question_evaluation import JointQuestionWindows
+        test_question_window_loader = DataLoader(JointQuestionWindows(test_window_dataset), batch_size=batch_size, shuffle=False, num_workers=0)
+        data_config.setdefault('test_question_window_file', data_config['test_window_file_quelevel'])
     return test_loader, test_window_loader, test_question_loader, test_question_window_loader
 
 def update_gap(max_rgap, max_sgap, max_pcount, cur):

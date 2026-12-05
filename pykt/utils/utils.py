@@ -9,6 +9,9 @@ def set_seed(seed):
     Args:
         seed (int): random seed
     """
+    # Configure deterministic cuBLAS before the first CUDA initialization.  CUDA
+    # launch blocking is a debugging choice owned by the launcher, not by RNGs.
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":16:8")
     try:
         import torch
         torch.manual_seed(seed)
@@ -23,10 +26,6 @@ def set_seed(seed):
     np.random.seed(seed)
     import random as python_random
     python_random.seed(seed)
-    # cuda env
-    import os
-    os.environ["CUDA_LAUNCH_BLOCKING"] = "1"
-    os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":16:8"
 
 import datetime
 def get_now_time():
