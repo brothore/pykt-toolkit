@@ -71,7 +71,7 @@ if __name__ == "__main__":
     parser.add_argument('--ukt_rasch_scale', type=float, default=1.)
     parser.add_argument('--ukt_rasch_freeze', type=int, choices=[0,1], default=0)
     parser.add_argument('--ukt_rasch_warmstart', type=int, choices=[0,1], default=0)
-    parser.add_argument('--reference_fusion_mode', choices=['off','cic_question','cic_concept','cic_both','time_input','time_decode','time_gate','time_input_decode','time_sparse_input','alibi_logit','alibi_question','alibi_concept','scalar_query','shared_history','shared_scalar','scalar_additive_query','scalar_additive_input'], default='off')
+    parser.add_argument('--reference_fusion_mode', choices=['off','cic_question','cic_concept','cic_both','time_input','time_decode','time_gate','time_input_decode','time_history_clock','time_projected_clock','time_sparse_input','alibi_logit','alibi_question','alibi_concept','scalar_query','shared_history','shared_scalar','scalar_additive_query','scalar_additive_input'], default='off')
     parser.add_argument('--reference_fusion_scale', type=float, default=.1)
     parser.add_argument('--reference_fusion_bias', choices=['alibi','none'], default='alibi')
     parser.add_argument('--reference_cic_kernel', type=int, default=3)

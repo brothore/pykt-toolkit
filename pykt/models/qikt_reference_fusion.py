@@ -39,29 +39,45 @@ class CausalInteractionConv(nn.Module):
         return self.out(a*self.dropout(F.gelu(b))+b*self.dropout(F.gelu(a))).transpose(1,2)
 
 
+PAST_CLOCK_MODES = {"time_history_clock", "time_projected_clock"}
+TIME_DECODER_MODES = {"time_input_decode"} | PAST_CLOCK_MODES
+
+
 class CausalTimeEncoding(nn.Module):
     def __init__(self,width=64,gap_bins=32,count_bins=15):
         super().__init__();self.gap_bins=gap_bins;self.count_bins=count_bins;self.projection=nn.Linear(2*gap_bins+count_bins,width,bias=False)
-    def features(self,concepts,timestamps,valid):
+    def features(self,concepts,timestamps,valid,*,clock_mode=None):
         if concepts.ndim!=3 or timestamps.shape!=concepts.shape[:2] or valid.shape!=timestamps.shape:raise ValueError('Time feature shapes differ')
         batch,length,kcs=concepts.shape;device=concepts.device;cv=(concepts>=0)&valid[...,None]
         match=(concepts[:,:,None,:,None]==concepts[:,None,:,None,:])&cv[:,:,None,:,None]&cv[:,None,:,None,:]
         match=match.any(-1)&torch.ones(length,length,device=device,dtype=torch.bool).tril(-1)[None,:,:,None]
         index=torch.arange(length,device=device)[None,None,:,None];last=torch.where(match,index,-1).amax(2)
         last_t=timestamps.gather(1,last.clamp_min(0).reshape(batch,-1)).reshape(batch,length,kcs)
-        difference=timestamps[...,None]-last_t;support=last>=0
+        previous = torch.cat((timestamps[:, :1], timestamps[:, :-1]), dim=1)
+        previous_valid = torch.cat((torch.zeros_like(valid[:, :1]), valid[:, :-1]), dim=1) & valid
+        clock, delta, pace_valid = timestamps, timestamps - previous, previous_valid
+        if clock_mode in PAST_CLOCK_MODES:
+            second_previous = torch.cat((previous[:, :1], previous[:, :-1]), dim=1)
+            pace_valid = previous_valid & torch.cat(
+                (torch.zeros_like(previous_valid[:, :1]), previous_valid[:, :-1]), dim=1
+            )
+            clock, delta = previous, previous - second_previous
+            if clock_mode == "time_projected_clock":
+                # Extrapolate one observed interval, capped at 30 minutes.
+                clock = clock + torch.where(pace_valid, delta.clamp(0, 1_800_000), 0)
+        difference=clock[...,None]-last_t;support=last>=0
         if bool((difference[support]<0).any()):raise ValueError('Nonmonotone repeated-KC timestamps')
         rgap=torch.where(support,torch.round(torch.log2(difference.clamp_min(0).double()/60000+1)).long()+1,0)
         counts=torch.round(torch.log2(match.sum(2).double()+1)).long()
-        previous=torch.cat([timestamps[:,:1],timestamps[:,:-1]],1);previous_valid=torch.cat([torch.zeros_like(valid[:,:1]),valid[:,:-1]],1)&valid
-        delta=timestamps-previous
-        if bool((delta[previous_valid]<0).any()):raise ValueError('Nonmonotone sequence timestamps')
-        sgap=torch.where(previous_valid,torch.round(torch.log2(delta.clamp_min(0).double()/60000+1)).long()+1,0)
+        if bool((delta[pace_valid]<0).any()):raise ValueError('Nonmonotone sequence timestamps')
+        sgap=torch.where(pace_valid,torch.round(torch.log2(delta.clamp_min(0).double()/60000+1)).long()+1,0)
         if bool((rgap[cv]>=self.gap_bins).any()) or bool((sgap[valid]>=self.gap_bins).any()) or bool((counts[cv]>=self.count_bins).any()):raise ValueError('Time category exceeds registered bins')
         average=lambda z:(z*cv[...,None]).sum(-2)/cv.sum(-1,keepdim=True).clamp_min(1)
         features=torch.cat([average(F.one_hot(rgap,self.gap_bins)),F.one_hot(sgap,self.gap_bins),average(F.one_hot(counts,self.count_bins))],-1)
         return features*valid[...,None]
-    def forward(self,concepts,timestamps,valid):return self.projection(self.features(concepts,timestamps,valid).to(self.projection.weight.dtype))
+    def forward(self, concepts, timestamps, valid, *, clock_mode=None):
+        features = self.features(concepts, timestamps, valid, clock_mode=clock_mode)
+        return self.projection(features.to(self.projection.weight.dtype))
 
 
 class CausalAlibiReadout(nn.Module):
@@ -99,7 +115,7 @@ class ReferenceFusion(nn.Module):
             if mode.startswith('time_'):self.time=CausalTimeEncoding()
             if mode in ['time_gate','alibi_logit','alibi_question','alibi_concept']:
                 self.readout=CausalAlibiReadout(2*width,query_dim=64 if mode=='time_gate' else None,use_bias=bias=='alibi')
-            if mode in ['time_input','time_input_decode','time_sparse_input']:
+            if mode in TIME_DECODER_MODES | {"time_input", "time_sparse_input"}:
                 self.input=zero_output(nn.Linear(64,width))
             if mode in ['time_input','time_sparse_input']:pass
             elif mode=='alibi_logit':self.logit=zero_output(nn.Linear(64,1))
@@ -120,7 +136,7 @@ class ReferenceFusion(nn.Module):
             bins=torch.arange(self.time.count_bins,device=features.device,dtype=features.dtype)
             support=(features[...,2*self.time.gap_bins:]*bins).sum(-1,keepdim=True)
             return torch.cat([time,1/(1+support)],-1)
-        time=self.time(concepts,timestamps,valid) if hasattr(self,'time') else None
+        time=self.time(concepts,timestamps,valid,clock_mode=self.mode) if hasattr(self,'time') else None
         if hasattr(self,'readout'):
             value,weights=self.readout(embedding,responses,valid,time)
             return torch.cat([time,value],-1) if self.mode=='time_gate' else value
@@ -130,21 +146,21 @@ class ReferenceFusion(nn.Module):
         if self.mode=='scalar_additive_input':return context
         if self.mode=='time_sparse_input':
             return self.scale*context[...,64:]*torch.tanh(self.input(context[...,:64]))
-        return self.scale*torch.tanh(self.input(context)) if self.mode in ['time_input','time_input_decode'] else None
+        return self.scale*torch.tanh(self.input(context)) if self.mode in TIME_DECODER_MODES | {"time_input"} else None
     def hidden(self,hidden,context,branch):
         if not hasattr(self,'adapters') or branch not in self.adapters:return hidden
         if self.mode.startswith('cic_'):delta=self.adapters[branch](hidden)
         else:
             features=torch.cat([hidden,context[:,1:]],-1);delta=self.adapters[branch](features)
             if self.mode=='time_gate':delta=delta*torch.sigmoid(self.gate(features))
-        decoder_ratio=.2 if self.mode=='time_input_decode' else 1.
+        decoder_ratio=.2 if self.mode in TIME_DECODER_MODES else 1.
         return hidden+self.scale*decoder_ratio*torch.tanh(delta)
 
 
 class QIKTReferenceFusion(QIKT_MAMBA):
     def __init__(self,*args,other_config=None,**kwargs):
         cfg=dict(other_config or {});mode=cfg.get('reference_fusion_mode','off');scale=float(cfg.get('reference_fusion_scale',.1));bias=cfg.get('reference_fusion_bias','alibi');kernel=int(cfg.get('reference_cic_kernel',3))
-        modes={'cic_question','cic_concept','cic_both','time_input','time_decode','time_gate','time_input_decode','time_sparse_input','alibi_logit','alibi_question','alibi_concept','scalar_query','shared_history','shared_scalar','scalar_additive_query','scalar_additive_input'}
+        modes={'cic_question','cic_concept','cic_both','time_input','time_decode','time_gate','time_input_decode','time_sparse_input','alibi_logit','alibi_question','alibi_concept','scalar_query','shared_history','shared_scalar','scalar_additive_query','scalar_additive_input'} | PAST_CLOCK_MODES
         if mode not in modes or not math.isfinite(scale) or not 0<scale<=1 or bias not in ['alibi','none']:raise ValueError('Invalid reference fusion configuration')
         if kwargs.get('version') not in ['gru','lstm'] or cfg.get('output_mode')!='an_irt':raise ValueError('Reference fusion requires independent dual-GRU an_irt')
         if any(cfg.get(k,0) for k in ['freeze_backbone','item_residual','concept_memory_residual','head_fusion_residual','history_response_dropout','pairwise_loss_weight']) or any(cfg.get(k,'off')!='off' for k in ['ukt_transfer_mode','ukt_rasch_mode','causal_adapter_mode','retrieval_adapter_mode']):raise ValueError('Isolate the reference module in the first campaign')

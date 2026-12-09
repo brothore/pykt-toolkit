@@ -208,7 +208,7 @@ def cal_loss(model, ys, r, rshft, sm, preloss=[], return_per_sample=False):
     model_name = model.model_name
     # print(f"[DEBUG] ys.shape: {ys} )")
     if return_per_sample:
-        if model_name in ["dkt", "dkt_forget", "dkvmn", "deep_irt", "kqn", "sakt", "saint", "atkt", "atktfix", "gkt", "skvmn", "hawkes", "mamba_atakt", "long_dkt", "at_dkt", "TransformerKT", "mult_dataset_dkt", "hawkes_lstm", "hawkes_mamba", "mamba_dkt", "mamba_hawkes_dkt", "balance_dkt", "simplekt", "stablekt", "sparsekt", "cskt", "rekt", "akt"]:
+        if model_name in ["dkt", "dkt_forget", "dkvmn", "deep_irt", "kqn", "sakt", "saint", "atkt", "atktfix", "gkt", "skvmn", "hawkes", "mamba_atakt", "long_dkt", "at_dkt", "TransformerKT", "mult_dataset_dkt", "hawkes_lstm", "hawkes_mamba", "mamba_dkt", "mamba_hawkes_dkt", "balance_dkt", "simplekt", "stablekt", "sparsekt", "cskt", "rekt", "akt", "akt_moe"]:
             y = ys[0]
             t = rshft
             losses = F.binary_cross_entropy(y.double(), t.double(), reduction='none')
@@ -272,10 +272,12 @@ def cal_loss(model, ys, r, rshft, sm, preloss=[], return_per_sample=False):
         loss_w2 = loss_w2.mean() / model.num_c
 
         loss = loss + model.lambda_r * loss_r + model.lambda_w1 * loss_w1 + model.lambda_w2 * loss_w2
-    elif model_name in ["akt","extrakt","folibikt", "robustkt", "akt_vector", "akt_norasch", "akt_mono", "akt_attn", "aktattn_pos", "aktmono_pos", "akt_raschx", "akt_raschy", "aktvec_raschx","lefokt_akt", "dtransformer", "fluckt",  "Transformer_template", "balance_akt", "qwen", "multi_dataset_akt"]:
+    elif model_name in ["akt","akt_moe","extrakt","folibikt", "robustkt", "akt_vector", "akt_norasch", "akt_mono", "akt_attn", "aktattn_pos", "aktmono_pos", "akt_raschx", "akt_raschy", "aktvec_raschx","lefokt_akt", "dtransformer", "fluckt",  "Transformer_template", "balance_akt", "qwen", "multi_dataset_akt"]:
         y = torch.masked_select(ys[0], sm)
         t = torch.masked_select(rshft, sm)
         loss = binary_cross_entropy(y.double(), t.double()) + preloss[0]
+        if model_name == "akt_moe" and hasattr(model, "compute_head_expert_aux_loss"):
+            loss = loss + model.compute_head_expert_aux_loss(rshft, sm)
     elif model_name == "lpkt":
         y = torch.masked_select(ys[0], sm)
         t = torch.masked_select(rshft, sm)
@@ -586,7 +588,7 @@ def model_forward(model, data, rel=None, return_per_sample=False):
     elif model_name in ["saint"]:
         y = model(cq.long(), cc.long(), r.long())
         ys.append(y[:, 1:])
-    elif model_name in ["akt","extrakt","folibikt", "robustkt", "akt_vector", "akt_norasch", "akt_mono", "akt_attn", "aktattn_pos", "aktmono_pos", "akt_raschx", "akt_raschy", "aktvec_raschx", "lefokt_akt", "fluckt",  "Transformer_template", "qwen", "multi_dataset_akt"]:               
+    elif model_name in ["akt","akt_moe","extrakt","folibikt", "robustkt", "akt_vector", "akt_norasch", "akt_mono", "akt_attn", "aktattn_pos", "aktmono_pos", "akt_raschx", "akt_raschy", "aktvec_raschx", "lefokt_akt", "fluckt",  "Transformer_template", "qwen", "multi_dataset_akt"]:               
         y, reg_loss = model(cc.long(), cr.long(), cq.long())
         ys.append(y[:,1:])
         preloss.append(reg_loss)

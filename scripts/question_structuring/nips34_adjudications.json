@@ -1,0 +1,40 @@
+{
+  "_description": "Visually verified text adjudications for NIPS34 (Eedi) where automated/community sources disagreed or contained control-character corruption. Every entry was directly verified against the original slide image.",
+  "112": {
+    "stem_text": "If each square on the grid is 1/5 cm by 1/5 cm, what is the area of the triangle?",
+    "stem_text_latex": "If each square on the grid is $\\frac{1}{5}$ cm by $\\frac{1}{5}$ cm, what is the area of the triangle?",
+    "reason": "Fixed VID vertical-tab control-character corruption ('\\x0bc') verified on 112.jpg ('1/5 cm by 1/5 cm')."
+  },
+  "138": {
+    "option_overrides": {
+      "A": {
+        "text": "7nn",
+        "text_latex": "$7nn$"
+      }
+    },
+    "reason": "Fixed VID option A misread ('7m' -> '7nn'), verified on 138.jpg and confirmed by BAIM + RapidOCR."
+  },
+  "205": {
+    "stem_text": "What does the vector (−5, 2) mean?",
+    "stem_text_latex": "What does the vector $\\begin{pmatrix} -5 \\\\ 2 \\end{pmatrix}$ mean?",
+    "reason": "Fixed VID 0x1f unit-separator control-character corruption in column vector, verified on 205.jpg."
+  },
+  "240": {
+    "audit_note": "Verified on 240.jpg: option A is '-4/6' (VID correct; BAIM dropped the minus sign)."
+  },
+  "418": {
+    "audit_note": "Verified on 418.jpg: option A is '2 × 2 × 3 × 3 × 3 × 5' (VID correct; BAIM dropped one '× 3')."
+  },
+  "674": {
+    "audit_note": "Verified on 674.jpg: visual option C has 5 horizontal bars under 1 dot (VID correct; BAIM wrote 4); option images cropped directly."
+  },
+  "717": {
+    "option_overrides": {
+      "A": {
+        "text": "8nn",
+        "text_latex": "$8nn$"
+      }
+    },
+    "reason": "Fixed VID option A misread ('8m' -> '8nn'), verified on 717.jpg and confirmed by BAIM."
+  }
+}

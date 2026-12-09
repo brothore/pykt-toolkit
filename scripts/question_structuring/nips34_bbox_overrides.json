@@ -1,0 +1,844 @@
+{
+  "14": {
+    "stem_bbox": [
+      248,
+      52,
+      636,
+      285
+    ],
+    "option_bboxes": {},
+    "note": "trim_left_stem_speck"
+  },
+  "33": {
+    "stem_bbox": [
+      160,
+      90,
+      481,
+      223
+    ],
+    "option_bboxes": {},
+    "note": "number_line_1line_stem"
+  },
+  "46": {
+    "stem_bbox": [
+      8,
+      48,
+      163,
+      133
+    ],
+    "option_bboxes": {},
+    "note": "number_line_top_left_only"
+  },
+  "78": {
+    "stem_bbox": [
+      249,
+      76,
+      395,
+      221
+    ],
+    "option_bboxes": {
+      "A": [
+        101,
+        191,
+        229,
+        319
+      ],
+      "B": [
+        101,
+        317,
+        229,
+        444
+      ],
+      "C": [
+        416,
+        191,
+        543,
+        319
+      ],
+      "D": [
+        416,
+        318,
+        543,
+        447
+      ]
+    },
+    "note": "geoboard_clear_circle_c_1px"
+  },
+  "102": {
+    "stem_bbox": [
+      262,
+      55,
+      636,
+      291
+    ],
+    "option_bboxes": {},
+    "note": "venn_exclude_stem_heart"
+  },
+  "108": {
+    "stem_bbox": [
+      160,
+      138,
+      481,
+      228
+    ],
+    "option_bboxes": {},
+    "note": "number_line_2line_stem"
+  },
+  "117": {
+    "stem_bbox": [
+      160,
+      109,
+      481,
+      202
+    ],
+    "option_bboxes": {},
+    "note": "number_line_1line_stem"
+  },
+  "124": {
+    "stem_bbox": [
+      228,
+      29,
+      279,
+      116
+    ],
+    "option_bboxes": {},
+    "note": "include_pattern3_label"
+  },
+  "134": {
+    "stem_bbox": [
+      31,
+      50,
+      195,
+      420
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        172,
+        382,
+        195,
+        420
+      ]
+    ],
+    "note": "thermometer_masked_optA_corner"
+  },
+  "137": {
+    "stem_bbox": [
+      12,
+      130,
+      619,
+      299
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        12,
+        278,
+        165,
+        305
+      ]
+    ],
+    "note": "key_on_right_masked_who_is_correct"
+  },
+  "160": {
+    "stem_bbox": [
+      319,
+      70,
+      629,
+      288
+    ],
+    "option_bboxes": {},
+    "note": "bar_model_exclude_ellipsis"
+  },
+  "170": {
+    "stem_bbox": [
+      142,
+      112,
+      621,
+      302
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        142,
+        112,
+        420,
+        164
+      ]
+    ],
+    "note": "key_on_right_full_box_masked_stem_text"
+  },
+  "176": {
+    "stem_bbox": [
+      15,
+      26,
+      201,
+      209
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        191,
+        24,
+        205,
+        65
+      ]
+    ]
+  },
+  "191": {
+    "stem_bbox": [
+      46,
+      45,
+      596,
+      332
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        46,
+        45,
+        388,
+        146
+      ]
+    ],
+    "note": "reflection_clear_circles_and_mask_stem"
+  },
+  "204": {
+    "stem_bbox": [
+      15,
+      26,
+      203,
+      209
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        191,
+        24,
+        205,
+        65
+      ]
+    ]
+  },
+  "217": {
+    "stem_bbox": [
+      302,
+      87,
+      621,
+      244
+    ],
+    "option_bboxes": {},
+    "note": "bar_model_exclude_eq_box"
+  },
+  "277": {
+    "stem_bbox": null,
+    "option_bboxes": {
+      "A": [
+        39,
+        160,
+        304,
+        272
+      ],
+      "B": [
+        337,
+        159,
+        602,
+        271
+      ],
+      "C": [
+        41,
+        329,
+        306,
+        443
+      ]
+    },
+    "note": "tan_card_clear_circle_arc"
+  },
+  "282": {
+    "stem_bbox": [
+      8,
+      48,
+      163,
+      133
+    ],
+    "option_bboxes": {},
+    "note": "number_line_top_left_only"
+  },
+  "291": {
+    "stem_bbox": [
+      142,
+      112,
+      621,
+      302
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        142,
+        112,
+        420,
+        164
+      ]
+    ],
+    "note": "key_on_right_full_box_masked_stem_text"
+  },
+  "298": {
+    "stem_bbox": [
+      0,
+      112,
+      640,
+      319
+    ],
+    "option_bboxes": {},
+    "note": "trim_top_stem_descender"
+  },
+  "306": {
+    "stem_bbox": [
+      15,
+      26,
+      203,
+      209
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        191,
+        24,
+        205,
+        65
+      ]
+    ]
+  },
+  "316": {
+    "stem_bbox": [
+      350,
+      46,
+      638,
+      437
+    ],
+    "option_bboxes": {},
+    "note": "grid2x2_right_full_coord"
+  },
+  "329": {
+    "stem_bbox": [
+      239,
+      89,
+      411,
+      172
+    ],
+    "option_bboxes": {},
+    "note": "two_fraction_cards_only"
+  },
+  "359": {
+    "stem_bbox": [
+      15,
+      26,
+      203,
+      209
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        191,
+        24,
+        205,
+        65
+      ]
+    ]
+  },
+  "390": {
+    "stem_bbox": [
+      16,
+      25,
+      173,
+      174
+    ],
+    "option_bboxes": {},
+    "note": "coord_grid_clear_circles_ab"
+  },
+  "396": {
+    "stem_bbox": [
+      32,
+      53,
+      401,
+      415
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        382,
+        48,
+        405,
+        130
+      ]
+    ]
+  },
+  "398": {
+    "stem_bbox": [
+      254,
+      52,
+      633,
+      323
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        254,
+        52,
+        280,
+        232
+      ]
+    ],
+    "note": "recover_clipped_left_coord_mask_stem"
+  },
+  "419": {
+    "stem_bbox": [
+      239,
+      89,
+      411,
+      172
+    ],
+    "option_bboxes": {},
+    "note": "two_fraction_cards_only"
+  },
+  "460": {
+    "stem_bbox": [
+      31,
+      50,
+      190,
+      420
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        170,
+        385,
+        195,
+        420
+      ]
+    ],
+    "note": "thermometer_masked_optA_corner"
+  },
+  "468": {
+    "stem_bbox": [
+      32,
+      53,
+      402,
+      415
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        382,
+        48,
+        405,
+        130
+      ]
+    ]
+  },
+  "490": {
+    "stem_bbox": [
+      15,
+      26,
+      202,
+      209
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        191,
+        24,
+        205,
+        65
+      ]
+    ]
+  },
+  "523": {
+    "stem_bbox": [
+      142,
+      112,
+      621,
+      302
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        142,
+        112,
+        420,
+        164
+      ]
+    ],
+    "note": "key_on_right_full_box_masked_stem_text"
+  },
+  "534": {
+    "stem_bbox": [
+      15,
+      26,
+      203,
+      209
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        191,
+        24,
+        205,
+        65
+      ]
+    ]
+  },
+  "550": {
+    "stem_bbox": [
+      142,
+      112,
+      621,
+      302
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        142,
+        112,
+        420,
+        164
+      ]
+    ],
+    "note": "key_on_right_full_box_masked_stem_text"
+  },
+  "572": {
+    "stem_bbox": [
+      12,
+      130,
+      619,
+      299
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        12,
+        278,
+        165,
+        305
+      ]
+    ],
+    "note": "key_on_right_masked_who_is_correct"
+  },
+  "606": {
+    "stem_bbox": [
+      160,
+      109,
+      481,
+      202
+    ],
+    "option_bboxes": {},
+    "note": "number_line_1line_stem"
+  },
+  "622": {
+    "stem_bbox": [
+      32,
+      53,
+      400,
+      415
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        382,
+        48,
+        405,
+        130
+      ]
+    ]
+  },
+  "647": {
+    "stem_bbox": [
+      290,
+      78,
+      592,
+      279
+    ],
+    "option_bboxes": {},
+    "note": "grid2x2_right_full_coord"
+  },
+  "680": {
+    "stem_bbox": [
+      160,
+      90,
+      481,
+      226
+    ],
+    "option_bboxes": {},
+    "note": "number_line_1line_stem"
+  },
+  "697": {
+    "stem_bbox": [
+      46,
+      45,
+      596,
+      332
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        46,
+        45,
+        388,
+        146
+      ]
+    ],
+    "note": "reflection_clear_circles_and_mask_stem"
+  },
+  "704": {
+    "stem_bbox": null,
+    "option_bboxes": {
+      "A": [
+        39,
+        160,
+        304,
+        272
+      ],
+      "B": [
+        337,
+        159,
+        602,
+        271
+      ],
+      "C": [
+        41,
+        329,
+        306,
+        443
+      ]
+    },
+    "note": "tan_card_clear_circle_arc"
+  },
+  "716": {
+    "stem_bbox": [
+      118,
+      97,
+      504,
+      187
+    ],
+    "option_bboxes": {},
+    "note": "dot_patterns_only"
+  },
+  "757": {
+    "stem_bbox": [
+      160,
+      109,
+      481,
+      202
+    ],
+    "option_bboxes": {},
+    "note": "number_line_1line_stem"
+  },
+  "776": {
+    "stem_bbox": [
+      9,
+      23,
+      184,
+      162
+    ],
+    "option_bboxes": {},
+    "note": "lowres_coord_grid_with_y"
+  },
+  "794": {
+    "stem_bbox": [
+      398,
+      69,
+      624,
+      138
+    ],
+    "option_bboxes": {},
+    "note": "function_machine_clear_stem_text"
+  },
+  "799": {
+    "stem_bbox": [
+      29,
+      50,
+      626,
+      289
+    ],
+    "option_bboxes": {},
+    "note": "fraction_bars_with_unit_block"
+  },
+  "810": {
+    "stem_bbox": [
+      160,
+      138,
+      481,
+      228
+    ],
+    "option_bboxes": {},
+    "note": "number_line_2line_stem"
+  },
+  "835": {
+    "stem_bbox": [
+      142,
+      112,
+      621,
+      302
+    ],
+    "option_bboxes": {},
+    "stem_mask_rects": [
+      [
+        142,
+        112,
+        420,
+        164
+      ]
+    ],
+    "note": "key_on_right_full_box_masked_stem_text"
+  },
+  "837": {
+    "stem_bbox": [
+      32,
+      53,
+      399,
+      415
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        382,
+        48,
+        405,
+        130
+      ]
+    ]
+  },
+  "845": {
+    "stem_bbox": [
+      15,
+      26,
+      201,
+      209
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        191,
+        24,
+        205,
+        65
+      ]
+    ]
+  },
+  "873": {
+    "stem_bbox": [
+      45,
+      120,
+      595,
+      449
+    ],
+    "option_bboxes": {},
+    "includes_option_markers": true,
+    "note": "trim_top_stem_descender_embedded"
+  },
+  "874": {
+    "stem_bbox": [
+      284,
+      47,
+      636,
+      297
+    ],
+    "option_bboxes": {},
+    "note": "include_red_star"
+  },
+  "892": {
+    "stem_bbox": [
+      25,
+      53,
+      607,
+      240
+    ],
+    "option_bboxes": {},
+    "note": "fraction_bars_with_unit_block"
+  },
+  "897": {
+    "stem_bbox": [
+      238,
+      49,
+      633,
+      358
+    ],
+    "option_bboxes": {},
+    "note": "include_left_fraction_label_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        238,
+        49,
+        305,
+        138
+      ]
+    ]
+  },
+  "900": {
+    "stem_bbox": [
+      32,
+      53,
+      401,
+      415
+    ],
+    "option_bboxes": {},
+    "note": "col4_coord_grid_clean_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        382,
+        48,
+        405,
+        130
+      ]
+    ]
+  },
+  "905": {
+    "stem_bbox": [
+      160,
+      109,
+      481,
+      202
+    ],
+    "option_bboxes": {},
+    "note": "number_line_1line_stem"
+  },
+  "934": {
+    "stem_bbox": [
+      6,
+      50,
+      350,
+      315
+    ],
+    "option_bboxes": {},
+    "note": "algebra_tiles_clear_circles"
+  },
+  "946": {
+    "stem_bbox": [
+      238,
+      49,
+      633,
+      339
+    ],
+    "option_bboxes": {},
+    "note": "include_left_fraction_label_masked_stem_corner",
+    "stem_mask_rects": [
+      [
+        238,
+        49,
+        305,
+        138
+      ]
+    ]
+  }
+}

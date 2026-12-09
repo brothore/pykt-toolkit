@@ -77,6 +77,10 @@ def init_model(model_name, model_config, data_config, emb_type):
         from .akt import AKT
 
         model = AKT(data_config["num_c"], data_config["num_q"], **model_config, emb_type=emb_type, emb_path=data_config["emb_path"]).to(device)
+    elif model_name == "akt_moe":
+        from .akt_moe import AKTMoE
+
+        model = AKTMoE(data_config["num_c"], data_config["num_q"], **model_config, emb_type=emb_type, emb_path=data_config["emb_path"]).to(device)
     elif model_name == "multi_dataset_akt":
         from .multi_dataset_akt import MULTI_DATASET_AKT
         model = MULTI_DATASET_AKT(data_config["num_c"], data_config["num_q"], **model_config, emb_type=emb_type, emb_path=data_config["emb_path"]).to(device)

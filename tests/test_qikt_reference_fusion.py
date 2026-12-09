@@ -8,7 +8,7 @@ from pykt.models.qikt_reference_fusion import QIKTReferenceFusion,CausalTimeEnco
 sys.path.insert(0,str(Path(__file__).parent))
 from test_qikt_switch_frozen import batch
 
-MODES=['cic_question','cic_concept','cic_both','time_input','time_decode','time_gate','time_input_decode','time_sparse_input','scalar_additive_query','scalar_additive_input','alibi_logit','alibi_question','alibi_concept']
+MODES=['cic_question','cic_concept','cic_both','time_input','time_decode','time_gate','time_input_decode','time_history_clock','time_projected_clock','time_sparse_input','scalar_additive_query','scalar_additive_input','alibi_logit','alibi_question','alibi_concept']
 def data():
     x=batch();x['m']=torch.ones(1,4,dtype=torch.bool);x['ct']=torch.arange(5)[None]*60000;return x
 
@@ -33,7 +33,8 @@ def test_zero_initialization_finite_gradients_causality_and_restore(mode,tmp_pat
     for t in range(1,5):
         other=data();other['cr'][:,t:]=1-other['cr'][:,t:];other['rshft']=other['cr'][:,1:].float()
         assert torch.equal(pred[:,:t],m.predict_one_step(other,process=False)[:,:t])
-        other=data();other['ct'][:,t+1:]+=100000
+        other=data();offset=0 if mode in {'time_history_clock','time_projected_clock'} else 1
+        other['ct'][:,t+offset:]+=100000
         assert torch.equal(pred[:,:t],m.predict_one_step(other,process=False)[:,:t])
     restored=make(mode);restored.load_state_dict(m.state_dict());restored.model.eval();assert torch.equal(pred,restored.predict_one_step(data(),process=False))
 
@@ -63,7 +64,7 @@ def test_native_factory_routes_reference_and_baseline_defaults_unchanged():
     finally:module.device=previous
 
 
-@pytest.mark.parametrize('mode',['cic_both','time_gate','time_input_decode','time_sparse_input','scalar_additive_query','scalar_additive_input','alibi_logit','scalar_query','shared_history','shared_scalar'])
+@pytest.mark.parametrize('mode',['cic_both','time_gate','time_input_decode','time_history_clock','time_projected_clock','time_sparse_input','scalar_additive_query','scalar_additive_input','alibi_logit','scalar_query','shared_history','shared_scalar'])
 def test_complete_epoch_resume_preserves_new_modules_optimizer_and_rng(mode,tmp_path,monkeypatch):
     import json,random,signal
     import numpy as np
