@@ -1,0 +1,86 @@
+{
+  "unsloth/Qwen3.5-9B-GGUF": [
+    {
+      "name": "Qwen3.5-9B-Q8_0.gguf",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "size": 9527502048,
+      "sha256": "809626574d0cb43d4becfa56169980da2bb448f2299270f7be443cb89d0a6ae4"
+    }
+  ],
+  "BAAI/bge-large-zh-v1.5": [
+    {
+      "name": "config.json",
+      "revision": "79e7739b6ab944e86d6171e44d24c997fc1e0116",
+      "size": 1000,
+      "sha256": "2d4f53504b43a856f982dad647835c0ae98f91a73c8ff0db95ab89e3e4806fa9"
+    },
+    {
+      "name": "pytorch_model.bin",
+      "revision": "79e7739b6ab944e86d6171e44d24c997fc1e0116",
+      "size": 1302220525,
+      "sha256": "bf84a56fb045c24e090495195584a3922c3e4204107f0bba8b79c11f67a207f2"
+    },
+    {
+      "name": "special_tokens_map.json",
+      "revision": "79e7739b6ab944e86d6171e44d24c997fc1e0116",
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "name": "tokenizer.json",
+      "revision": "79e7739b6ab944e86d6171e44d24c997fc1e0116",
+      "size": 439124,
+      "sha256": "7dfbf1966ebf99d471c3796e9b457329d2b2182b817e144f1e904b957745c839"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "revision": "79e7739b6ab944e86d6171e44d24c997fc1e0116",
+      "size": 394,
+      "sha256": "e1790949631401af1bfb6c9c7aeec7fcf612e274d73579d99f704faea40c8ba7"
+    },
+    {
+      "name": "vocab.txt",
+      "revision": "79e7739b6ab944e86d6171e44d24c997fc1e0116",
+      "size": 109540,
+      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+    }
+  ],
+  "BAAI/bge-large-en-v1.5": [
+    {
+      "name": "config.json",
+      "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+      "size": 779,
+      "sha256": "446712fac367857b4b1302762fe1cd7bfa8b3c4b77b4dc5d77c4025407660896"
+    },
+    {
+      "name": "model.safetensors",
+      "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+      "size": 1340616616,
+      "sha256": "45e1954914e29bd74080e6c1510165274ff5279421c89f76c418878732f64ae7"
+    },
+    {
+      "name": "special_tokens_map.json",
+      "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+      "size": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "name": "tokenizer.json",
+      "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+      "size": 711396,
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+    },
+    {
+      "name": "tokenizer_config.json",
+      "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+      "size": 366,
+      "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3"
+    },
+    {
+      "name": "vocab.txt",
+      "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+      "size": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  ]
+}
