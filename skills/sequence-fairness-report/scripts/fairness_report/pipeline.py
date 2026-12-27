@@ -52,7 +52,10 @@ def build(manifest_path,output_dir):
         for spec in manifest['trials']:
             path=spec['predictions'];trial_scope={**scope,**spec.get('scope',{})}
             keys=trial_scope.get('target_keys',['orirow','qidx'])
-            frame=read_predictions(path,keys);metrics=overall(frame,**args);seq=sequence_table(frame);seq.index=seq.index.astype(str)
+            frame=read_predictions(path,keys)
+            if trial_scope['evaluation_unit']=='question' and (args['min_targets'],args['min_minority'])==(2,1):
+                frame['late_mean'] = [round(float(p), 4) for p in frame.late_mean]
+            metrics=overall(frame,**args);seq=sequence_table(frame);seq.index=seq.index.astype(str)
             if not set(seq.index).issubset(features.index):raise ValueError(f'{spec["id"]}: raw sequence features missing')
             raw_audit=validate_raw_targets(frame,raw,manifest['eval_folds']) if trial_scope['evaluation_unit']=='question' and trial_scope.get('target_policy','exclude_first')=='exclude_first' else dict(passed=None,scope='Raw question-target alignment not applicable to this declared granularity/policy')
             for field,value in spec.get('expected_metrics',{}).items():
@@ -60,6 +63,15 @@ def build(manifest_path,output_dir):
             for evidence in spec.get('evidence_files',[]):provenance[evidence]=sha256(evidence)
             provenance[path]=sha256(path)
             trials[spec['id']]=dict(spec=spec,metrics=metrics,formal=formal_metric(spec,trial_scope),raw_alignment=raw_audit,predictions_sha256=provenance[path])
+            formal = trials[spec['id']]['formal']
+            if (trial_scope['evaluation_unit']=='question' and (args['min_targets'],args['min_minority'])==(2,1)
+                    and trial_scope['split'] in ('development','formal_test')
+                    and formal['windowauclate_mean'] is not None):
+                if formal.get('split') in ('test','formal_test','development'):
+                    if (formal['split']=='development') != (trial_scope['split']=='development'):
+                        raise ValueError(f"{spec['id']}: windowauclate_mean split mismatch")
+                if abs(metrics['pooled_auc'] - formal['windowauclate_mean']) > 1e-12:
+                    raise ValueError(f"{spec['id']}: round4 pooled AUC differs from windowauclate_mean")
             sequences[spec['id']]=seq;seq.to_csv(work/f'{spec["id"]}_sequence_auc.csv',float_format='%.17g')
             progress['completed_trials'].append(spec['id']);atomic_json(out/'progress.json',progress)
             if stopping:progress['status']='stopped';atomic_json(out/'progress.json',progress);return None

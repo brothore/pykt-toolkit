@@ -117,21 +117,23 @@ def test_uniform_equal_gain_leaves_std_unchanged():
     assert result["deltas"]["macro_auc"] == pytest.approx(0.125)
     assert result["checks"]["std_reduced"] is False
     assert result["checks"]["range_reduced"] is False
-    assert result["checks"]["strong_preserved"] is True
+    assert result["group_diagnostics"]["strong_preserved"] is True
     assert result["point_pass_without_pooled"] is False
     assert result["strict_no_decline"] is True
     assert result["improved"] == 10
     assert result["worsened"] == 0
 
 
-def test_compressing_strong_sequences_cannot_pass():
+def test_strong_decline_is_diagnostic_for_all_students_and_gate_for_legacy():
     baseline = np.array([0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 0.95])
     candidate = np.array([0.30, 0.40, 0.50, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.92])
     result = compare_sequences(sequence_frame(baseline), sequence_frame(candidate), bootstrap=0)
     assert result["deltas"]["std_ddof0"] < 0
     assert result["deltas"]["range"] < 0
-    assert result["checks"]["strong_preserved"] is False
-    assert result["point_pass_without_pooled"] is False
+    assert result["group_diagnostics"]["strong_preserved"] is False
+    assert result["point_pass_without_pooled"] is True
+    legacy = compare_sequences(sequence_frame(baseline), sequence_frame(candidate), 20, 5, bootstrap=0)
+    assert legacy["point_pass_without_pooled"] is False
     assert result["strict_no_decline"] is False
     assert result["worsened"] > 0
 
@@ -340,3 +342,15 @@ def test_group_masks_use_fixed_baseline_tails_and_leave_missing_features_false()
     assert masks["fixed_baseline_strong25"].sum() == 3
     assert bool(masks["all"].all())
     assert not bool(masks["mean_log_gap_ge_train_q75"].loc["3"])
+
+
+def test_short_and_one_minority_students_included_once():
+    frame = pd.concat([event_frame(1, [1, 0]), event_frame(2, [0, 1]),
+                       event_frame(3, [0] * 200 + [1], [.5] * 201),
+                       event_frame(4, [1, 1])], ignore_index=True)
+    stats = overall(frame)
+    assert stats["primary_n"] == 3
+    assert stats["events"] == 207
+    assert stats["single_class_events"] == 2
+    assert stats["macro_auc"] == pytest.approx(.5)
+    assert stats["std_ddof0"] == pytest.approx(np.std([0, 1, .5]))

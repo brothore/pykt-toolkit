@@ -96,3 +96,20 @@ def test_all_decline_has_no_improvement_examples(tmp_path):
     manifest.write_text(json.dumps(m));a=build(manifest,tmp_path/'analysis')
     pair=a['comparisons']['candidate'];assert pair['balance']['improved']==0
     assert all(e['delta']<0 for e in pair['examples'])
+
+
+def test_all_student_report_checks_native_window_metric(tmp_path):
+    path = make(tmp_path / 'input')
+    manifest = json.loads(path.read_text())
+    manifest['scope'].update(split='development')
+    for key in ('min_targets', 'min_minority'):
+        manifest['scope'].pop(key)
+    manifest['trials'][1]['all_results_json'] = 'all_results.json'
+    path.write_text(json.dumps(manifest))
+    native = path.parent / 'all_results.json'
+    native.write_text(json.dumps(dict(split='development', windowauclate_mean=.8)))
+    with pytest.raises(ValueError, match='round4 pooled AUC'):
+        build(path, tmp_path / 'out')
+    native.write_text(json.dumps(dict(split='test', windowauclate_mean=1.0)))
+    with pytest.raises(ValueError, match='split mismatch'):
+        build(path, tmp_path / 'out')

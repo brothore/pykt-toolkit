@@ -31,6 +31,8 @@ def load_manifest(path):
     for key in ['title','scope','trials','sections','raw_sequences','train_folds','eval_folds']:
         if key not in m:raise ValueError(f'Manifest missing {key}')
     scope=m['scope']
+    scope.setdefault('min_targets',2)
+    scope.setdefault('min_minority',1)
     if m.get('candidate_rule','dispersion') not in ['dispersion','weak20']:raise ValueError('Unknown candidate rule')
     for key in ['dataset','fold','split','evaluation_unit','context','min_targets','min_minority']:
         if key not in scope:raise ValueError(f'Scope missing {key}')

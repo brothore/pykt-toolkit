@@ -254,7 +254,7 @@ def _summary(primary):
     }
 
 
-def overall(frame, min_targets=20, min_minority=5):
+def overall(frame, min_targets=2, min_minority=1):
     """Compute pooled and primary-cohort sequence statistics.
 
     ``min_targets`` and ``min_minority`` define the primary subset from the
@@ -283,7 +283,11 @@ def overall(frame, min_targets=20, min_minority=5):
     if len(primary) < 3:
         raise ValueError(f"Primary subset requires at least 3 two-class sequences, found {len(primary)}")
     summary = _summary(primary)
+    single = work[work["_uid"].isin(table.index[table.minority == 0])]
     return {
+        "single_class_events": len(single),
+        "single_class_brier": (float(((single.late_mean - single.late_trues)**2).mean())
+                               if len(single) else None),
         "pooled_auc": _clean_float(pooled_auc),
         "events": int(len(work)),
         "total_sequences": int(len(table)),
@@ -312,8 +316,8 @@ def _ci_column(draws, column):
 def compare_sequences(
     baseline_seq,
     candidate_seq,
-    min_targets=20,
-    min_minority=5,
+    min_targets=2,
+    min_minority=1,
     bootstrap=500,
     seed=42,
 ):
@@ -413,6 +417,12 @@ def compare_sequences(
         "strong_preserved": at_least_zero(deltas["fixed_baseline_top25_mean"]),
     }
 
+    # Keep the protected-tail checks for explicitly filtered historical reports.
+    diagnostics = {}
+    if (min_targets, min_minority) == (2, 1):
+        for key in ("fixed_weak_preserved", "own_tail_preserved", "strong_preserved"):
+            diagnostics[key] = checks.pop(key)
+
     ci95 = {}
     if bootstrap > 0:
         rng = np.random.default_rng(seed)
@@ -462,6 +472,7 @@ def compare_sequences(
         "variance": variance,
         "ci95": ci95,
         "checks": checks,
+        "group_diagnostics": diagnostics,
         "point_pass_without_pooled": bool(all(checks.values())),
         "strict_no_decline": bool(np.all(delta >= -1e-12)),
     }

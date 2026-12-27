@@ -9,7 +9,7 @@ UTF-8 JSON。相对路径相对于manifest所在目录解析，目录换位置�
 | 字段 | 含义 |
 |---|---|
 | title | 中文报告标题 |
-| scope | dataset、fold、split（development/formal_test/diagnostic）、evaluation_unit、context、min_targets、min_minority；ddof固定0 |
+| scope | dataset、fold、split（development/formal_test/diagnostic）、evaluation_unit、context、min_targets、min_minority 默认 2、1，覆盖所有双类别学生。ddof 固定 0 |
 | raw_sequences | 原始序列CSV路径，用于身份审计和训练阈值分组 |
 | train_folds / eval_folds | 训练、分析fold列表，非空且不交叉 |
 | trials | 全部已有完整预测的配置，不混入未完成训练 |
@@ -31,7 +31,7 @@ scope推荐：`target_keys=["orirow","qidx"]`，`evaluation_unit="question"`，`
 
 可选：
 
-- `candidate_rule`：默认`dispersion`为标准差/极差同时下降及性能保护；`weak20`为固定弱20%和自身弱20%提高、pooled/macro/强25%不降、标准差/极差不同时恶化。comparison可附`qualified_candidate`作为额外匹配对照/非优化配置门槛，只能收紧、不能覆盖数值检查。
+- `candidate_rule`：默认`dispersion` 在 2/1 下要求逐题 pooled 与宏 AUC 不降、标准差和原始极差均下降，强弱组只作诊断。显式旧筛选范围保留原保护条件；`weak20`为固定弱20%和自身弱20%提高、pooled/macro/强25%不降、标准差/极差不同时恶化。comparison可附`qualified_candidate`作为额外匹配对照/非优化配置门槛，只能收紧、不能覆盖数值检查。
 
 - `analysis`：bootstrap（默认500，可0禁用）、bootstrap_seed（42）、rare_quantile（.25）、feature_quantile（.75）、min_group_n（30）、top_k（5）、bottom_k（3）。群体阈值从训练序列估计，不依据增益调切点。
 - `method_notes`：评估、标签隔离、训练接口与部署假设。

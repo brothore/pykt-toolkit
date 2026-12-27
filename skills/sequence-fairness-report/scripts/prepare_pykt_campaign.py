@@ -22,7 +22,7 @@ def main():
         dpath=Path(cfg['dpath']);dpath=dpath if dpath.is_absolute() else (Path.cwd()/dpath).resolve()
         current_raw=dpath/cfg['train_valid_original_file_quelevel']
         if raw is not None and (raw!=current_raw or fold!=r['fold'] or dataset!=r['dataset']):raise ValueError('One manifest requires a single dataset/fold/raw identity')
-        raw=current_raw;fold=r['fold'];dataset=r['dataset'];c=r['cohorts']['primary_20_5']
+        raw=current_raw;fold=r['fold'];dataset=r['dataset'];c=r['cohorts']['all_two_class']
         formal=run/'all_results.json'
         trials.append(dict(id=run.name,model='akt',family=EXPLANATIONS[mode][0],description=EXPLANATIONS[mode][1],
             scale=r['scale'],seed=r['seed'],epochs=r['completed_epochs'],selected_epoch=r['selected_epoch'],predictions=str(path.parent/'window_predictions.tsv'),
@@ -42,7 +42,7 @@ def main():
     notes.append('本批按协议广泛筛选，初步有效后暂停；没有自动增加seed/fold/peiyou复验。正式测试未用于参数选择。')
     comparisons=[dict(id=t['id'],baseline=baseline,candidate=t['id'],label=t['family']+'：'+t['id'],description=t['description'],evidence_kind='matched_retraining') for t in trials if t['id']!=baseline]
     manifest=dict(title='AKT 三参考机制迁移：完整结果、受益序列与机制复盘',
-        scope=dict(dataset=dataset,fold=fold,split='development',evaluation_unit='question',context='最多199个历史展开概念＋当前目标KC；目标各KC独立查询后均值融合，当前整题答案隔离',target_keys=['orirow','qidx'],target_policy='exclude_first',min_targets=20,min_minority=5,ddof=0),
+        scope=dict(dataset=dataset,fold=fold,split='development',evaluation_unit='question',context='最多199个历史展开概念＋当前目标KC；目标各KC独立查询后均值融合，当前整题答案隔离',target_keys=['orirow','qidx'],target_policy='exclude_first',min_targets=2,min_minority=1,ddof=0),
         raw_sequences=str(raw),train_folds=[f for f in cfg['folds'] if f!=fold],eval_folds=[fold],trials=trials,
         sections=[dict(title='全部AKT baseline及模块替换轮次',baseline=baseline,trials=[t['id'] for t in trials],comparisons=comparisons)],
         analysis=dict(bootstrap=500,bootstrap_seed=42,rare_quantile=.25,feature_quantile=.75,min_group_n=30,top_k=5,bottom_k=3),

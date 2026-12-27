@@ -31,6 +31,8 @@ python skills/sequence-fairness-report/scripts/prepare_pykt_campaign.py \
 
 ## 必须保留的口径
 
+- 2026-12-14 起主线采用 question、min_targets=2、min_minority=1、ddof=0 和 dispersion。核验 orirow 与 UID 映射，先融合同题概率再 Python round4，每个有效目标一次。单类学生保留整体贡献，学生统计覆盖全部双类别学生且等权。整体和学生平均 AUC 不降、标准差和原始极差均下降才列入点候选。弱强组、20/5 与 50/10 只作诊断。历史 manifest 保留其显式阈值，新增报告重算对照。
+
 - `windowauclate_mean`仅取提供的`all_results.json`同名字段；缺失就标缺失。开发pooled AUC等字段不替代它。
 - 每个实验表包含baseline同行、中文改动说明、全部完成轮次、绝对值、相对幅度与最优加粗。AUC百分比带正负号，标准差/极差缩减用↑、扩大用↓。加粗最低标准差不代表推荐。
 - 比较前核对完整目标ID、标签、可用题目/KC身份；禁止inner join丢掉不匹配序列。题目评估另外核对原始序列覆盖与每个目标标签。

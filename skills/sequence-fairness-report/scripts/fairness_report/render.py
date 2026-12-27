@@ -75,6 +75,9 @@ def render(analysis,report_path,review_notes=None):
         '**正式指标：** `windowauclate_mean` 只从每个配置提供的 `all_results.json` 同名字段读取。缺失时标缺失，不以本报告pooled AUC、window_testauc或其他字段代替。正式字段如存在也不与开发pooled混算变化。',
         '**初步点候选：** 标准差、极差都下降，pooled、序列平均、自身最弱10%、基线固定最弱10%与最强25%群体均值均不下降；逐序列无退化另列。有限验证样本与单seed不提供未来数据不退化保证。',
         f"**解释边界：** 训练/验证划分决定分组阈值；完整标签正确率、切换率、基线弱强分组和极端UID是披露的事后诊断，不作为训练权重或路由标签。群体可重叠，不能相加；N<{m.get('analysis',{}).get('min_group_n',30)}仅作线索，不进行跨群体显著性排名。尾部人数按比例向上取整，AUC并列按UID稳定排序；提升/退化计数使用1e-12数值容忍，标准差/极差下降也须超过该数值噪声水平。"]
+    if (scope['min_targets'],scope['min_minority']) == (2,1):
+        intro=[x for x in intro if not x.startswith('**初步点候选：**')]
+        intro+=['**初步点候选：** 全部双类别学生等权。逐题总体 AUC 和学生平均 AUC 均不降，标准差和原始极差均下降。弱强组仅作诊断。原生字段缺失时只能称复算候选。']
     intro+=m.get('method_notes',[])
     if development_metric:
         intro=[x for x in intro if not x.startswith('**正式指标：**')]
@@ -84,8 +87,8 @@ def render(analysis,report_path,review_notes=None):
         intro+=['**本批弱20%初步候选：** 固定基线弱20%和自身弱20%均提高，pooled/宏平均/固定强25%不降，标准差和极差不同时恶化；如声明匹配训练对照资格，还必须同时通过该门槛。该目标与要求标准差/极差同时下降的旧均衡协议不同。']
     coverage=[]
     for tid,t in trials.items():
-        v=t['metrics'];coverage.append([tid,v['events'],v['total_sequences'],v['two_class_sequences'],v['single_class_sequences'],v['primary_n']])
-    intro+=['覆盖核验：\n\n'+table(['配置','计分目标数','全部序列数','两类序列数','单类序列数','主子集N'],coverage)]
+        v=t['metrics'];coverage.append([tid,v['events'],v['total_sequences'],v['two_class_sequences'],v['single_class_sequences'],v.get('single_class_events','—'),number(v.get('single_class_brier'),6),v['primary_n']])
+    intro+=['覆盖核验：\n\n'+table(['配置','计分目标数','全部序列数','两类序列数','单类序列数','单类目标数','单类 Brier','主子集N'],coverage)]
     missing_semantics={k for p in pairs.values() for k in p['alignment']['semantic_columns_unavailable']}
     if missing_semantics:intro+=['**身份核验限制：** 比较输入双方均缺少 '+ '、'.join(sorted(missing_semantics))+' 列，因此没有核验这些题目/KC语义身份；只核验了已提供的完整目标键和标签，不能声称全部语义身份已通过。']
     unknown_formal=[tid for tid,t in trials.items() if t['formal'].get('metadata_unavailable')]
