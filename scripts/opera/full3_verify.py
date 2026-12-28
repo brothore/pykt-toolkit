@@ -29,8 +29,9 @@ def check_zips():
     return results
 
 
-def bootstrap(n=5000, output=None, pairs=None):
-    ref = read(runs["id"] / "validation_window/predictions.json")
+def bootstrap(n=5000, output=None, pairs=None, paths=None, reference="id"):
+    paths = paths or runs
+    ref = read(paths[reference] / "validation_window/predictions.json")
     users = sorted(ref)
     assert len(users) == 327
     labels = np.array([r[1] for uid in users for r in ref[uid]])
@@ -41,7 +42,7 @@ def bootstrap(n=5000, output=None, pairs=None):
         len(users), np.full(len(users), 1 / len(users)), size=n
     )
     auc = {}
-    for tag, path in runs.items():
+    for tag, path in paths.items():
         d = path / "validation_window"
         pred = read(d / "predictions.json")
         assert set(users) == set(pred)

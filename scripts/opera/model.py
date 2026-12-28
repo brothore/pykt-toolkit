@@ -51,12 +51,45 @@ class Questions(nn.Module):
             torch.from_numpy(array), freeze=freeze
         )
         self.proj = nn.Linear(1024, hidden)
+        if "graph" in meta:
+            graph = folder / "neighbors.npy"
+            if freeze or digest(graph) != meta["graph"]:
+                raise ValueError("invalid transfer setup")
+            ids = np.load(graph, allow_pickle=False)
+            if ids.shape != (n, 4) or ids.dtype != np.int64:
+                raise ValueError("expected four neighbors")
+            valid = array.any(1)
+            links = ids[valid]
+            if (
+                np.any(ids[~valid] != -1)
+                or np.any(links < 0)
+                or np.any(links >= n)
+                or not valid[links].all()
+                or np.any(np.diff(np.sort(links, axis=1), axis=1) == 0)
+                or np.any(links == np.flatnonzero(valid)[:, None])
+            ):
+                raise ValueError("invalid links")
+            self.register_buffer(
+                "neighbors", torch.from_numpy(ids.clip(min=0)), persistent=False
+            )
+            self.register_buffer(
+                "initial", self.semantic.weight.detach().clone(), persistent=False
+            )
+
+    def representation(self, q):
+        value = self.semantic(q)
+        if hasattr(self, "neighbors"):
+            # Only transfer updates. At initialization this term is identically zero.
+            delta = self.semantic.weight - self.initial
+            transfer = nn.functional.embedding(self.neighbors[q], delta).mean(-2)
+            value = value + 0.5 * transfer
+        return value
 
     def forward(self, q):
         if self.semantic is None:
             return self.random(q)
         return torch.where(
-            self.missing[q, None], self.random(q), self.proj(self.semantic(q))
+            self.missing[q, None], self.random(q), self.proj(self.representation(q))
         )
 
 

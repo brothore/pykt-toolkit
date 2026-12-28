@@ -140,7 +140,13 @@ def run(a):
     torch.manual_seed(
         a.seed + 1
     )  # match backbone and head initialization across variants
-    model = Opera(
+    factory = Opera
+    if getattr(a, "variant", None):
+        from functools import partial
+        from mech_model import Mechanism
+
+        factory = partial(Mechanism, variant=a.variant)
+    model = factory(
         table,
         a.model,
         a.hidden,
@@ -163,6 +169,8 @@ def run(a):
         Path(__file__),
         Path(__file__).with_name("model.py"),
     ]
+    if getattr(a, "variant", None):
+        files.append(Path(__file__).with_name("mech_model.py"))
     if a.semantic:
         files.append(a.semantic / "manifest.json")
     cfg["hashes"] = {str(p): digest(p) for p in files}
@@ -248,6 +256,7 @@ if __name__ == "__main__":
     for name in ["src", "items", "out"]:
         p.add_argument(name, type=Path)
     p.add_argument("--semantic", type=Path)
+    p.add_argument("--variant", default=argparse.SUPPRESS)
     p.add_argument(
         "--model", choices=["dkt", "dkvmn", "sakt", "akt", "simplekt"], default="dkt"
     )

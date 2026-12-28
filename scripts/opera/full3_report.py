@@ -27,7 +27,17 @@ labels = {
 }
 
 
-def build(out, selected, extra_sections=()):
+def build(
+    out,
+    selected,
+    extra_sections=(),
+    *,
+    backbone="dkt",
+    paths=None,
+    descriptions=None,
+    reference="id",
+    reference_title="随机嵌入对照",
+):
     out.mkdir(parents=True, exist_ok=True)
     ids = read(DATA / "keyid2idx.json")
     users = {str(v): k for k, v in ids["uid"].items()}
@@ -41,11 +51,12 @@ def build(out, selected, extra_sections=()):
     valid = [r for r in rows if r["fold"] == "0"]
     trials = []
     for t in selected:
-        d = runs[t] / "validation_window"
+        d = (paths or runs)[t] / "validation_window"
         result = read(d / "all_results.json")
         cfg = result["config"]
         assert (
             result["split"] == "validation_window"
+            and cfg["model"] == backbone
             and cfg["fold"] == 0
             and cfg["seed"] == 42
             and not cfg["test"]
@@ -82,9 +93,9 @@ def build(out, selected, extra_sections=()):
         trials.append(
             dict(
                 id=t,
-                model="dkt",
-                family="DKT",
-                description=labels[t],
+                model=backbone,
+                family=backbone.upper(),
+                description=(descriptions or labels)[t],
                 seed=42,
                 epochs=result["epochs"],
                 selected_epoch=result["best_epoch"],
@@ -100,7 +111,7 @@ def build(out, selected, extra_sections=()):
                 ),
             )
         )
-    sections = [dict(title="随机嵌入对照", baseline="id", trials=selected)]
+    sections = [dict(title=reference_title, baseline=reference, trials=selected)]
     if "flash" in selected:
         sections.append(
             dict(
@@ -139,7 +150,7 @@ def build(out, selected, extra_sections=()):
     write(
         out / "manifest.json",
         dict(
-            title="OPERA 三年级中文题库 DKT 开发验证",
+            title=f"OPERA 三年级中文题库 {backbone.upper()} 开发验证",
             scope=dict(
                 dataset="jiuzhang_grade3",
                 fold=0,

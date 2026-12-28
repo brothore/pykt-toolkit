@@ -47,7 +47,15 @@ def audit(run):
             cfg["hidden"],
             cfg["freeze"],
         )
-        model = Opera(table, cfg["model"], cfg["hidden"], cfg["dropout"], cfg["fusion"])
+        factory = Opera
+        if cfg.get("variant"):
+            from functools import partial
+            from mech_model import Mechanism
+
+            factory = partial(Mechanism, variant=cfg["variant"])
+        model = factory(
+            table, cfg["model"], cfg["hidden"], cfg["dropout"], cfg["fusion"]
+        )
         model.load_state_dict(
             torch.load(run / "best.pt", map_location="cpu", weights_only=True)
         )
