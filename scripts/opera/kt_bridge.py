@@ -16,12 +16,13 @@ def folder(k):
     if k in ('process','load','clean','trap'):return R/'cold_views'/k
     return C/'vectors'/k
 
-def run(k,model,seed=42):
+def run(k,model,seed=42,*,variant=None,root=C):
     import train,torch
-    d=C/'runs'/str(seed)/model/k
+    d=root/'runs'/str(seed)/model/k
     v=folder(k)
     cfg=argparse.Namespace(src=DATA,items=I,out=d,semantic=v,model=model,mode='full',freeze=False,
         test=False,fusion='concat',device='cuda',lr=.001,hidden=64,batch=64,seed=seed,fold=0,dropout=.2,epochs=200)
+    if variant is not None:cfg.variant=variant
     if (d/'all_results.json').exists():
         old=read(d/'all_results.json')['config']
         for key,val in vars(cfg).items(): assert str(val)==str(old[key])
@@ -30,7 +31,7 @@ def run(k,model,seed=42):
     print('start',os.getpid(),model,k,seed,time.time(),flush=True)
     d.mkdir(exist_ok=True,parents=True)
     last=d/'last.pt'
-    tmp=Path('/dev/shm')/('opera-c24-'+str(seed)+'-'+model+'-'+k+'.pt')
+    tmp=Path('/dev/shm')/('opera-'+root.name+'-'+str(seed)+'-'+model+'-'+k+'.pt')
     if tmp.exists():
         assert not last.exists()
         shutil.move(str(tmp),last)

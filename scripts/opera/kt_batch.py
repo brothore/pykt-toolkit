@@ -2,8 +2,8 @@
 from kt_bridge import *
 import subprocess,signal
 
-def batch(group,arms):
-    dest=C/group
+def batch(group,arms,*,root=C,script='kt_bridge.py'):
+    dest=root/group
     dest.mkdir(exist_ok=True)
     stop=[]
     signal.signal(signal.SIGTERM,lambda *_:stop.append(True))
@@ -13,7 +13,7 @@ def batch(group,arms):
             if not work:continue
             env=dict(os.environ,KT_MODELS=','.join(models),OMP_NUM_THREADS='1',MKL_NUM_THREADS='1')
             with (dest/f'fit{idx}.log').open('a') as f:
-                p=subprocess.Popen([sys.executable,'-u','kt_bridge.py','fit',*work],env=env,stdout=f,stderr=subprocess.STDOUT)
+                p=subprocess.Popen([sys.executable,'-u',script,'fit',*work],env=env,stdout=f,stderr=subprocess.STDOUT)
                 procs[idx]=p
                 print('lane',idx,p.pid,models,work,time.time(),flush=True)
         while procs:
