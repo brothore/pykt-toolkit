@@ -1,4 +1,6 @@
 # OPERA 复现与直接指令编码
+[**研究时间线 · 14 个关键节点**](TIMELINE.md) · [一页总览](timeline.svg) · [交互版源文件](timeline.html)（下载后用浏览器打开）
+
 
 [**C26 专题｜学生平均 AUC 提升 5.80 个百分点，整体下降 0.38 个百分点**](C26.md) · [C25–C27 联合实验](improve_result.md)
 
